@@ -1,0 +1,11 @@
+node_modules/
+android/
+ios/
+dist/
+*.apk
+*.aab
+*.keystore
+.DS_Store
+.idea/
+.vscode/
+npm-debug.log*
