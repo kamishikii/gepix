@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="forge">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0714">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Pixel Forge — генератор уникальных пиксельных героев: арт-портрет, анимированная мини-фигурка, имя, статы и навыки. Полностью офлайн.">
+<title>Pixel Forge · генератор героев</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h3l4-4v14l-4-4H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h3l4-4v14l-4-4H4z"/><path d="M16 10l5 4M21 10l-5 4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M12 12h.01"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-drag" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 16l.9 2.1L21 19l-2.1.9L18 22l-.9-2.1L15 19l2.1-.9z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M8 16L16 8M10 8h6v6"/></symbol>
+<symbol id="i-anvil" viewBox="0 0 24 24"><path d="M4 8h9l3 3h4l-2 4H8L6 12H4z"/><path d="M9 15v3H7v2h10v-2h-2v-3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/></symbol>
+</defs></svg>
+
+<div class="bg-layers" aria-hidden="true">
+  <div class="bg-mesh"></div><div class="bg-aurora"></div><div class="bg-grid"></div><div class="bg-grain"></div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"><canvas id="brandSprite" width="120" height="120" aria-label="Мини-фигурка героя"></canvas></span>
+    <span class="brand-text"><b>PIXEL FORGE</b><small>кузница уникальных героев</small></span>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Разделы">
+    <button class="tab is-active" data-view="forge"><svg class="ic"><use href="#i-anvil"/></svg><span>Кузница</span></button>
+    <button class="tab" data-view="roster"><svg class="ic"><use href="#i-grid"/></svg><span>Отряд</span><i class="badge" id="rosterCount">0</i></button>
+    <button class="tab" data-view="codex"><svg class="ic"><use href="#i-book"/></svg><span>Кодекс</span></button>
+  </nav>
+
+  <div class="topbar-actions">
+    <div class="uniq-pill" title="Уникальных образов зарезервировано / повторов не допущено">
+      <svg class="ic"><use href="#i-shield"/></svg><b id="uniqCount">0</b><small>уник.</small>
+    </div>
+    <button id="soundBtn" class="icon-btn" aria-pressed="true" title="Звук: включён"><svg class="ic"><use href="#i-sound"/></svg><span>Звук</span></button>
+    <button id="softBtn" class="icon-btn is-on" aria-pressed="true" title="Мягкий режим: без вспышек и тряски"><svg class="ic"><use href="#i-shield"/></svg><span>Мягко</span></button>
+    <button id="forgeTop" class="btn btn-primary"><svg class="ic"><use href="#i-spark"/></svg>Выковать</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ═══════════ КУЗНИЦА ═══════════ -->
+<section class="view is-active" id="view-forge">
+  <div class="forge-layout">
+
+    <aside class="panel controls" id="controls" aria-label="Параметры генерации и отображения">
+      <div class="panel-head"><h2>Параметры кузни</h2><span class="hint">всё применяется сразу</span></div>
+      <div class="panel-scroll">
+
+        <div class="cgroup">
+          <div class="cgroup-t">Генерация</div>
+          <label class="ctl"><span>Шанс редкости <b id="valBias">35</b></span>
+            <input type="range" id="rngBias" min="0" max="100" step="1" value="35"></label>
+          <div class="chances" id="chanceList"></div>
+          <label class="ctl"><span>Класс</span>
+            <select id="selClass"></select></label>
+          <label class="ctl"><span>Стихия</span>
+            <select id="selElement"></select></label>
+          <label class="ctl"><span>Биом арта</span>
+            <select id="selBiome"></select></label>
+          <label class="ctl"><span>Сид <small>пусто = случайный</small></span>
+            <div class="row">
+              <input type="text" id="inpSeed" placeholder="авто" maxlength="24" spellcheck="false">
+              <button class="btn btn-icon" id="btnDice" title="Случайный сид"><svg class="ic"><use href="#i-dice"/></svg></button>
+            </div></label>
+          <label class="switch"><input type="checkbox" id="tglAuto" checked><span></span><em>Сразу в отряд</em></label>
+        </div>
+
+        <div class="cgroup">
+          <div class="cgroup-t">Пиксель-арт</div>
+          <label class="ctl"><span>Плотность пикселя <b id="valDensity">96×112</b></span>
+            <input type="range" id="rngDensity" min="0" max="4" step="1" value="2"></label>
+          <label class="ctl"><span>Свечение <b id="valGlow">60</b></span>
+            <input type="range" id="rngGlow" min="0" max="100" step="1" value="60"></label>
+          <label class="ctl"><span>Частицы <b id="valParticles">60</b></span>
+            <input type="range" id="rngParticles" min="0" max="120" step="2" value="60"></label>
+          <label class="switch"><input type="checkbox" id="tglOutline" checked><span></span><em>Тёмный контур</em></label>
+          <label class="switch"><input type="checkbox" id="tglCrt" checked><span></span><em>CRT-развёртка</em></label>
+          <label class="switch"><input type="checkbox" id="tglGuides"><span></span><em>Сетка и направляющие</em></label>
+        </div>
+
+        <div class="cgroup">
+          <div class="cgroup-t">Мини-фигурка</div>
+          <div class="seg" id="segAction" role="group" aria-label="Действие фигурки">
+            <button data-action="idle" class="is-on">Покой</button>
+            <button data-action="walk">Ходьба</button>
+            <button data-action="attack">Атака</button>
+            <button data-action="cast">Каст</button>
+          </div>
+          <label class="ctl"><span>Скорость анимации <b id="valSpeed">1.0×</b></span>
+            <input type="range" id="rngSpeed" min="0.2" max="2.5" step="0.1" value="1"></label>
+          <label class="ctl"><span>Масштаб спрайта <b id="valSprite">6×</b></span>
+            <input type="range" id="rngSprite" min="3" max="8" step="1" value="6"></label>
+        </div>
+
+        <div class="cgroup">
+          <div class="cgroup-t">Атмосфера</div>
+          <label class="ctl"><span>Палитра интерфейса</span>
+            <select id="selTheme">
+              <option value="forge">Кузня Пустоты</option>
+              <option value="amethyst">Аметистовый хор</option>
+              <option value="verdant">Изумрудный лес</option>
+              <option value="crimson">Багровый горн</option>
+            </select></label>
+          <label class="ctl"><span>Громкость <b id="valVolume">50</b></span>
+            <input type="range" id="rngVolume" min="0" max="100" step="1" value="50"></label>
+          <label class="switch"><input type="checkbox" id="tglAmb"><span></span><em>Тихий эмбиент</em></label>
+          <label class="switch"><input type="checkbox" id="tglSoft" checked><span></span><em>Мягкий режим (без вспышек)</em></label>
+        </div>
+
+        <div class="cgroup cgroup-actions">
+          <button class="btn" id="btnPng"><svg class="ic"><use href="#i-down"/></svg>Карта PNG</button>
+          <button class="btn" id="btnJson"><svg class="ic"><use href="#i-copy"/></svg>JSON героя</button>
+          <button class="btn btn-ghost" id="btnReset">Сбросить параметры</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="stage">
+      <div class="stage-main">
+        <article class="hero-card" id="heroCard" data-rarity="legendary">
+          <div class="card-frame">
+            <div class="card-top">
+              <div class="ribbon"><span class="stars" id="rarityStars">★★★★★</span><span id="rarityName">Легендарный</span></div>
+              <code class="code" id="cardCode">#000000</code>
+            </div>
+            <div class="art-wrap">
+              <canvas id="portrait" width="384" height="448" aria-label="Пиксельный арт героя"></canvas>
+              <div class="holo" aria-hidden="true"></div>
+              <div class="bloom" id="bloom" aria-hidden="true"></div>
+              <div class="art-chips">
+                <span class="chip" id="clsChip"></span><span class="chip" id="elChip"></span>
+              </div>
+              <div class="sprite-dock">
+                <canvas id="sprite" width="240" height="240" aria-label="Анимированная мини-фигурка"></canvas>
+                <span class="dock-label" id="dockLabel">покой</span>
+              </div>
+              <div class="biome-tag" id="biomeChip"></div>
+            </div>
+            <div class="card-body">
+              <h2 id="heroName">—</h2>
+              <p class="epithet" id="heroEpithet">—</p>
+              <div class="meta-row" id="heroMeta"></div>
+              <div class="stats" id="statBars"></div>
+              <div class="sec-t">Навыки</div>
+              <ul class="skills" id="skillList"></ul>
+              <div class="traits" id="traitRow"></div>
+              <p class="lore" id="heroLore"></p>
+              <div class="genome" id="genomeRow"></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="rail">
+          <div class="panel rail-card">
+            <button id="forgeBtn" class="btn btn-primary btn-xl"><svg class="ic"><use href="#i-spark"/></svg>Выковать героя <kbd>F</kbd></button>
+            <button id="forge10Btn" class="btn btn-accent btn-lg">Призыв ×10</button>
+            <div class="row">
+              <button id="saveBtn" class="btn btn-lg"><svg class="ic"><use href="#i-plus"/></svg>В отряд <kbd>S</kbd></button>
+              <button id="favBtn" class="btn btn-icon btn-lg" aria-pressed="false" title="В избранное"><svg class="ic"><use href="#i-star"/></svg></button>
+            </div>
+            <div class="row">
+              <button id="exportBtn" class="btn"><svg class="ic"><use href="#i-down"/></svg>PNG</button>
+              <button id="copyBtn" class="btn"><svg class="ic"><use href="#i-copy"/></svg>Геном</button>
+            </div>
+          </div>
+
+          <div class="panel rail-card uniq-card">
+            <div class="panel-head"><h3>Гарантия уникальности</h3></div>
+            <div class="uniq-grid">
+              <div><b id="mForged">0</b><small>выковано</small></div>
+              <div><b id="mLooks">0</b><small>образов</small></div>
+              <div><b id="mNames">0</b><small>имён</small></div>
+              <div><b class="ok">0</b><small>повторов</small></div>
+            </div>
+            <p class="tiny">Каждый герой резервирует подпись внешности и имя. Совпадение — отбраковка и новая попытка.</p>
+            <p class="space" id="spaceLine"></p>
+          </div>
+
+          <div class="panel rail-card batch-card" id="batchCard" hidden>
+            <div class="panel-head"><h3>Призыв ×10</h3><button class="btn btn-mini" id="batchSave">Всех в отряд</button></div>
+            <div class="batch" id="batch"></div>
+          </div>
+
+          <div class="panel rail-card tips">
+            <div class="panel-head"><h3>Горячие клавиши</h3></div>
+            <ul>
+              <li><kbd>F</kbd> выковать</li><li><kbd>S</kbd> в отряд</li><li><kbd>E</kbd> экспорт PNG</li>
+              <li><kbd>/</kbd> поиск</li><li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> разделы</li><li><kbd>Esc</kbd> закрыть</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ОТРЯД ═══════════ -->
+<section class="view" id="view-roster">
+  <div class="panel filterbar">
+    <div class="fb-row">
+      <div class="search"><svg class="ic"><use href="#i-search"/></svg>
+        <input type="search" id="searchInput" placeholder="Имя, класс, стихия, навык, тег…" aria-label="Поиск по отряду"></div>
+      <select id="filterClass" aria-label="Фильтр класса"></select>
+      <select id="filterElement" aria-label="Фильтр стихии"></select>
+      <select id="sortSel" aria-label="Сортировка">
+        <option value="new">Сначала новые</option>
+        <option value="power">По силе</option>
+        <option value="rarity">По редкости</option>
+        <option value="name">По имени</option>
+        <option value="manual">Ручной порядок</option>
+      </select>
+      <button class="btn btn-toggle" id="favOnly" aria-pressed="false"><svg class="ic"><use href="#i-star"/></svg>Избранные</button>
+      <button class="btn btn-ghost" id="btnClearFilters">Сброс</button>
+    </div>
+    <div class="fb-row">
+      <div class="rarity-chips" id="filterRarity"></div>
+      <label class="mini-check"><input type="checkbox" id="selectAll"><span>Выбрать всё найденное</span></label>
+    </div>
+    <div class="fb-row views-row">
+      <span class="lbl">Виды:</span><div class="views" id="viewsRow"></div>
+      <button class="btn btn-mini" id="btnSaveView"><svg class="ic"><use href="#i-plus"/></svg>Сохранить вид</button>
+    </div>
+  </div>
+
+  <div class="bulkbar" id="bulkBar" hidden>
+    <b id="bulkCount">0</b><span>выбрано</span>
+    <button class="btn btn-mini" id="bulkFav"><svg class="ic"><use href="#i-star"/></svg>В избранное</button>
+    <button class="btn btn-mini" id="bulkExport"><svg class="ic"><use href="#i-down"/></svg>JSON</button>
+    <button class="btn btn-mini btn-danger" id="bulkDelete"><svg class="ic"><use href="#i-trash"/></svg>Удалить</button>
+    <button class="btn btn-mini btn-ghost" id="bulkClear">Снять</button>
+  </div>
+
+  <div class="roster-head">
+    <h2>Отряд</h2><span class="hint" id="rosterHint">перетаскивайте за ⠿ в ручном порядке</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyState" hidden>
+    <div class="empty-art"><svg class="ic ic-big"><use href="#i-anvil"/></svg></div>
+    <h3>Пусто в кузне</h3><p>Ни один герой не подходит под фильтр — или отряд ещё не собран.</p>
+    <button class="btn btn-primary" id="emptyForge"><svg class="ic"><use href="#i-spark"/></svg>Выковать героя</button>
+  </div>
+  <div class="more-row"><button class="btn btn-lg" id="loadMore" hidden>Показать ещё</button></div>
+</section>
+
+<!-- ═══════════ КОДЕКС ═══════════ -->
+<section class="view" id="view-codex">
+  <div class="codex">
+    <div class="panel codex-hero">
+      <h2>Как рождается герой</h2>
+      <p class="lead">Ни одной картинки извне: портрет, мини-фигурка, имя, статы и навыки рисуются кодом из сида. Один сид — один герой, и повтор не проходит фильтр.</p>
+      <div class="steps">
+        <div class="step"><i>01</i><b>Сид</b><p>Случайные 10 символов или ваш собственный. Из него — детерминированный ГПСЧ.</p></div>
+        <div class="step"><i>02</i><b>Геном</b><p>Класс, стихия, редкость, 25 параметров внешности, биом, статы, навыки, легенда.</p></div>
+        <div class="step"><i>03</i><b>Фильтр</b><p>Подпись внешности и имя проверяются по реестру. Занято — вариант #2, #3…</p></div>
+        <div class="step"><i>04</i><b>Рендер</b><p>Слои неба, силуэты, бюст, аура, частицы. Фигурка анимируется покадрово в цикле.</p></div>
+      </div>
+      <div class="codex-stats" id="codexStats"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Проверка уникальности</h3><span class="hint">реальный прогон генератора</span></div>
+      <p class="tiny">Прогон создаёт серию образов и сверяет подписи внешности и имена между собой и с реестром.</p>
+      <div class="row"><button class="btn btn-accent" id="btnStress"><svg class="ic"><use href="#i-shield"/></svg>Прогнать 200 образов</button>
+        <div class="progress"><i id="stressBar"></i></div></div>
+      <pre class="out" id="stressOut">Нажмите кнопку — отчёт появится здесь.</pre>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Редкость</h3><span class="hint">шансы зависят от ползунка «Шанс редкости»</span></div>
+      <table class="tbl"><thead><tr><th>Ранг</th><th>Шанс</th><th>Множитель</th><th>Навыков</th></tr></thead><tbody id="rarityTable"></tbody></table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Классы</h3></div>
+      <div class="class-grid" id="classGrid"></div>
+      <div class="panel-head"><h3>Стихии</h3></div>
+      <div class="el-row" id="elRow"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>UML · архитектура</h3><span class="hint">классы и поток вызовов</span></div>
+      <div class="uml-wrap">
+        <svg viewBox="0 0 720 400" class="uml" role="img" aria-label="UML-диаграмма классов">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc2)"/></marker></defs>
+          <g class="uml-box"><rect x="16" y="16" width="160" height="72" rx="4"/><text x="28" y="36" class="t">RNG</text><text x="28" y="54" class="m">+ next() / pick()</text><text x="28" y="70" class="m">+ fork(tag) / i(a,b)</text></g>
+          <g class="uml-box"><rect x="200" y="16" width="160" height="72" rx="4"/><text x="212" y="36" class="t">DATA</text><text x="212" y="54" class="m">classes · elements</text><text x="212" y="70" class="m">biomes · palettes</text></g>
+          <g class="uml-box"><rect x="384" y="16" width="160" height="72" rx="4"/><text x="396" y="36" class="t">Store</text><text x="396" y="54" class="m">heroes · registry</text><text x="396" y="70" class="m">views · settings</text></g>
+          <g class="uml-box accent"><rect x="16" y="140" width="200" height="90" rx="4"/><text x="28" y="160" class="t">HeroForge</text><text x="28" y="178" class="m">+ make(seed, locks)</text><text x="28" y="194" class="m">+ forge(opts, registry)</text><text x="28" y="210" class="m">+ rarityChances(bias)</text></g>
+          <g class="uml-box accent"><rect x="248" y="140" width="200" height="90" rx="4"/><text x="260" y="160" class="t">PixelRenderer</text><text x="260" y="178" class="m">+ portrait(c,h,o,t)</text><text x="260" y="194" class="m">+ sprite(c,h,o,t)</text><text x="260" y="210" class="m">+ radar() / card()</text></g>
+          <g class="uml-box"><rect x="480" y="140" width="200" height="90" rx="4"/><text x="492" y="160" class="t">AudioEngine</text><text x="492" y="178" class="m">+ forge() / reveal(r)</text><text x="492" y="194" class="m">+ setOn() / setVol()</text><text x="492" y="210" class="m">+ ambience(on)</text></g>
+          <g class="uml-box main"><rect x="180" y="286" width="240" height="90" rx="4"/><text x="192" y="306" class="t">AppUI</text><text x="192" y="324" class="m">state · filters · selection</text><text x="192" y="340" class="m">renderStage / renderRoster</text><text x="192" y="356" class="m">rAF loop · undo · toasts</text></g>
+          <g class="uml-box"><rect x="480" y="286" width="200" height="90" rx="4"/><text x="492" y="306" class="t">CapacitorBridge</text><text x="492" y="324" class="m">Filesystem · Share</text><text x="492" y="340" class="m">App.backButton</text><text x="492" y="356" class="m">StatusBar</text></g>
+          <g class="uml-link">
+            <path d="M96 88V140" marker-end="url(#ar)"/><path d="M280 88V120H150V140" marker-end="url(#ar)"/>
+            <path d="M116 230V260H240V286" marker-end="url(#ar)"/><path d="M348 230V286" marker-end="url(#ar)"/>
+            <path d="M580 230V260H400V286" marker-end="url(#ar)"/><path d="M466 52H520V140" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+            <path d="M420 331H480" marker-end="url(#ar)"/><path d="M216 331H100V230" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Данные</h3><span class="hint">всё хранится на устройстве</span></div>
+      <div class="row wrap">
+        <button class="btn" id="btnExportAll"><svg class="ic"><use href="#i-down"/></svg>Экспорт отряда</button>
+        <button class="btn" id="btnImport"><svg class="ic"><use href="#i-plus"/></svg>Импорт JSON</button>
+        <button class="btn btn-danger" id="btnWipe"><svg class="ic"><use href="#i-trash"/></svg>Удалить всех героев</button>
+      </div>
+      <p class="tiny">Экспорт PNG в APK уходит в системное «Поделиться» (Сохранить в галерею / Файлы). В браузере — обычная загрузка.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Сборка APK</h3></div>
+      <pre class="out">npm install
+npx cap add android
+node scripts/apply-android.js
+npx cap sync android
+cd android &amp;&amp; ./gradlew assembleDebug
+# → android/app/build/outputs/apk/debug/app-debug.apk</pre>
+      <p class="tiny">GitHub → Actions → «Build APK» соберёт артефакт автоматически. Pages публикует папку <code>www</code>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="bottombar" aria-label="Навигация">
+  <button class="btab is-active" data-view="forge"><svg class="ic"><use href="#i-anvil"/></svg><span>Кузница</span></button>
+  <button class="btab" data-view="roster"><svg class="ic"><use href="#i-grid"/></svg><span>Отряд</span><i class="badge" id="rosterCount2">0</i></button>
+  <button class="bfab" id="forgeFab" aria-label="Выковать героя"><svg class="ic"><use href="#i-spark"/></svg></button>
+  <button class="btab" data-view="codex"><svg class="ic"><use href="#i-book"/></svg><span>Кодекс</span></button>
+  <button class="btab" id="soundBtn2"><svg class="ic"><use href="#i-sound"/></svg><span>Звук</span></button>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Карточка героя">
+  <div class="drawer-head">
+    <b>Досье героя</b>
+    <button class="btn btn-icon" id="drawerClose" aria-label="Закрыть"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="modal-scrim" id="modalScrim" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">—</h3><p id="modalText"></p>
+    <input type="text" id="modalInput" hidden maxlength="40">
+    <div class="row end"><button class="btn btn-ghost" id="modalCancel">Отмена</button><button class="btn btn-primary" id="modalOk">ОК</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="js/rng.js"></script>
+<script src="js/data.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
