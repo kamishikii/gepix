@@ -435,4 +435,3 @@ html.soft .bg-aurora{animation-duration:120s}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.05ms!important}
 }
-</style>
