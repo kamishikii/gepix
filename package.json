@@ -1,0 +1,31 @@
+{
+  "name": "pixel-forge-heroes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pixel Forge — генератор уникальных пиксельных героев: арт-портрет, анимированная мини-фигурка, имя, статы, навыки. Офлайн, HTML/CSS/JS + Capacitor APK.",
+  "author": "you",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "start": "node scripts/serve.js",
+    "android:add": "cap add android",
+    "android:overlay": "node scripts/apply-android.js",
+    "sync": "cap sync android",
+    "open:android": "cap open android",
+    "apk:debug": "cd android && ./gradlew assembleDebug",
+    "apk:release": "cd android && ./gradlew assembleRelease",
+    "build:apk": "npm run sync && npm run apk:debug",
+    "setup:android": "npm run android:add && npm run android:overlay && npm run sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
